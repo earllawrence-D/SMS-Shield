@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'engine.dart' show riskNames, verify;
+import 'engine.dart' show riskNames;
 import 'state.dart';
 
 Future<void> main() async {
@@ -88,7 +88,6 @@ class _MessagesHomeState extends State<MessagesHome>
       ]..sort((a, b) => b.received.compareTo(a.received));
   bool menu = false;
   String active = 'Messages';
-  ({bool monotone, bool boundsOk, int rules})? verification;
   @override
   void initState() {
     super.initState();
@@ -330,26 +329,6 @@ class _MessagesHomeState extends State<MessagesHome>
                                 'Contacts', app.ctcOk, app.askContacts),
                             _permissionRow(
                                 'Call screening', app.roleOk, app.askRole)
-                          ])),
-                      const SizedBox(height: 12),
-                      _glassPanel(Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Algorithm verification',
-                                style: TextStyle(color: ink, fontSize: 16)),
-                            const SizedBox(height: 10),
-                            FilledButton(
-                                onPressed: () =>
-                                    setState(() => verification = verify()),
-                                child: const Text('Run verification')),
-                            if (verification != null) ...[
-                              Text(
-                                  'Monotonicity: ${verification!.monotone ? 'PASS' : 'FAIL'}',
-                                  style: TextStyle(color: ink)),
-                              Text(
-                                  'Score bounds: ${verification!.boundsOk ? 'PASS' : 'FAIL'} · ${verification!.rules} rules',
-                                  style: TextStyle(color: ink))
-                            ]
                           ])),
                     ],
                   ]));

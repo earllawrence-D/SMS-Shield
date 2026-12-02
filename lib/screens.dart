@@ -190,16 +190,14 @@ class _ProtState extends State<ProtectionScreen> {
       ]));
 }
 
-class SettingsScreen extends StatefulWidget { const SettingsScreen({super.key}); @override State<SettingsScreen> createState() => _SetState(); }
-class _SetState extends State<SettingsScreen> {
-  ({bool monotone, bool boundsOk, int rules})? v;
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(backgroundColor: kBg, title: Text('Settings', style: head(18))),
         body: ListenableBuilder(listenable: app, builder: (_, __) {
           Widget perm(String n, bool ok, VoidCallback ask) => ListTile(contentPadding: EdgeInsets.zero, title: Text(n),
               trailing: ok ? const Icon(Icons.check_circle, color: kOk) : TextButton(onPressed: ask, child: const Text('Grant')));
-          Widget res(String l, bool ok) => Text('$l: ${ok ? 'PASS' : 'FAIL'}', style: mono(12, ok ? kOk : kBd));
           return listPad([
             h2('Blocking threshold'),
             card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -212,12 +210,6 @@ class _SetState extends State<SettingsScreen> {
               perm('Call-screening role', app.roleOk, app.askRole),
               perm('READ_CONTACTS', app.ctcOk, app.askContacts),
               const Text('If a role is missing, the app explains the limit and takes no action.', style: TextStyle(color: kT2, fontSize: 12))])),
-            h2('Algorithm verification'),
-            card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FilledButton(onPressed: () => setState(() => v = verify()), child: const Text('Run monotonicity + bounds test')),
-              if (v != null) ...[const SizedBox(height: 8), Text('Rules: ${v!.rules} vs flat 2,187 (−96.7%)', style: mono(12)), res('Monotone on grid', v!.monotone), res('Bounds contain full score', v!.boundsOk),
-                Text('Early-exit vs full agreement: ${app.all.where((m) => m.res.agree).length}/${app.all.length}', style: mono(12))],
-            ])),
             OutlinedButton(onPressed: app.reset, child: const Text('Reset demo data')),
           ]);
         }));
