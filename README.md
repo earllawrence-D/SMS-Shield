@@ -27,7 +27,7 @@ ShieldSMS requests access on first launch. You can revisit each request under **
 - **Messages** opens by default. With SMS access, the app imports the Android SMS inbox. Pull down to refresh, use the search field to find a message, or tap a message to see its risk class and Link, Request, and Pressure results. Skipped subsystems appear as **Not evaluated**.
 - **Blocked** holds messages automatically moved out of the ShieldSMS inbox. The default minimum risk class for automatic blocking is **Highly Suspicious**. Long-press any message in **Messages** and confirm **Block message** to move it manually. Use **Undo block** to restore a message to the ShieldSMS inbox.
 - **Unknown calls** shows recent screening decisions and their reasons. With the call-screening role and Contacts access, the default behavior rejects unsaved callers. Saved contacts are allowed. If Contacts access is unavailable, screened calls are allowed. The next call from the same unsaved number is allowed after three rejections within a 20-minute window. Call screening uses its own rules.
-- **Settings** provides light and dark appearance and Android access requests.
+- **Settings** provides light and dark appearance, Android access requests, and a version history with version numbers and an update count.
 
 SMS quarantine applies only inside ShieldSMS. Android's system inbox and default messaging app keep their copies. Incoming SMS are queued by the Android receiver. ShieldSMS analyzes them when the Flutter app processes the queue, including on launch, resume, manual refresh, or a live arrival notification. The app keeps its message records, call-screening history, and settings in local preferences.
 

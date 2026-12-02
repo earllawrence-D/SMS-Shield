@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'engine.dart' show riskNames;
 import 'state.dart';
 
+// Keep the newest entry first and match its version to pubspec.yaml.
+const _versionHistory = ['1.1.0', '1.0.0'];
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await app.init();
@@ -330,6 +333,8 @@ class _MessagesHomeState extends State<MessagesHome>
                             _permissionRow(
                                 'Call screening', app.roleOk, app.askRole)
                           ])),
+                      const SizedBox(height: 12),
+                      _versionHistoryPanel(),
                     ],
                   ]));
         })),
@@ -393,6 +398,31 @@ class _MessagesHomeState extends State<MessagesHome>
               )),
         ]),
       );
+  Widget _versionHistoryPanel() {
+    final updates = _versionHistory.length - 1;
+    return _glassPanel(Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Version history', style: TextStyle(color: ink, fontSize: 16)),
+        const SizedBox(height: 4),
+        Text(
+          '$updates ${updates == 1 ? 'update' : 'updates'} since the first version',
+          style: TextStyle(color: muted, fontSize: 12),
+        ),
+        for (final version in _versionHistory) ...[
+          const SizedBox(height: 12),
+          Text(
+            'Version $version',
+            style: TextStyle(
+              color: ink,
+              fontSize: version == _versionHistory.first ? null : 12,
+            ),
+          ),
+        ],
+      ],
+    ));
+  }
+
   Widget _themeSwitch() => Tooltip(
       message: widget.dark ? 'Switch to light mode' : 'Switch to dark mode',
       child: GestureDetector(
