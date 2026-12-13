@@ -14,7 +14,7 @@ class SmsReceiver : BroadcastReceiver() {
         val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
         val bySender = LinkedHashMap<String, StringBuilder>()
         for (m in parts) bySender.getOrPut(m.originatingAddress ?: "Unknown") { StringBuilder() }.append(m.messageBody ?: "")
-        val p = CallRules.prefs(ctx)
+        val p = ctx.getSharedPreferences("shieldsms", Context.MODE_PRIVATE)
         val q = JSONArray(p.getString("smsq", "[]"))
         for ((from, body) in bySender) q.put(JSONObject().put("from", from).put("text", body.toString()).put("t", System.currentTimeMillis()))
         p.edit().putString("smsq", q.toString()).apply()

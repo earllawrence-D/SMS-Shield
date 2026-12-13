@@ -121,7 +121,6 @@ class _MessagesHomeState extends State<MessagesHome>
     if (state == AppLifecycleState.resumed) {
       app.refreshPerms();
       app.drainSms();
-      app.loadCalls();
     }
   }
 
@@ -275,33 +274,6 @@ class _MessagesHomeState extends State<MessagesHome>
                       if (app.blocked.isEmpty)
                         Text('No blocked messages',
                             style: TextStyle(color: muted)),
-                    ] else if (active == 'Unknown calls') ...[
-                      Text('Recent call screening activity',
-                          style: TextStyle(color: muted, fontSize: 13)),
-                      const SizedBox(height: 12),
-                      for (final call in app.calls)
-                        _glassPanel(Row(children: [
-                          Icon(Icons.phone_disabled_outlined,
-                              color: call.action == 'Allowed'
-                                  ? const Color(0xff34c759)
-                                  : const Color(0xffff3b30)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                Text(call.num,
-                                    style: TextStyle(color: ink, fontSize: 15)),
-                                Text(call.why,
-                                    style:
-                                        TextStyle(color: muted, fontSize: 12))
-                              ])),
-                          Text(call.action,
-                              style: TextStyle(color: ink, fontSize: 12))
-                        ])),
-                      if (app.calls.isEmpty)
-                        Text('No call activity yet',
-                            style: TextStyle(color: muted)),
                     ] else ...[
                       _glassPanel(Row(children: [
                         Expanded(
@@ -328,10 +300,6 @@ class _MessagesHomeState extends State<MessagesHome>
                                 style: TextStyle(color: muted, fontSize: 12)),
                             const SizedBox(height: 4),
                             _permissionRow('SMS access', app.smsOk, app.askSms),
-                            _permissionRow(
-                                'Contacts', app.ctcOk, app.askContacts),
-                            _permissionRow(
-                                'Call screening', app.roleOk, app.askRole)
                           ])),
                       const SizedBox(height: 12),
                       _versionHistoryPanel(),
@@ -848,7 +816,6 @@ class _MessagesHomeState extends State<MessagesHome>
         child: Column(children: [
           for (final e in const [
             (Icons.chat_bubble_outline, 'Messages'),
-            (Icons.phone_disabled_outlined, 'Unknown calls'),
             (Icons.block, 'Blocked'),
             (Icons.settings_outlined, 'Settings')
           ])

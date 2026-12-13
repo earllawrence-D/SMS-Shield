@@ -156,40 +156,6 @@ class BlockedScreen extends StatelessWidget {
       ]));
 }
 
-class ProtectionScreen extends StatefulWidget { const ProtectionScreen({super.key}); @override State<ProtectionScreen> createState() => _ProtState(); }
-class _ProtState extends State<ProtectionScreen> {
-  DemoNumber sel = demoNumbers[1];
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (_, __) => listPad([
-        card(Row(children: [
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Reject calls from unsaved numbers', style: TextStyle(fontWeight: FontWeight.w700)),
-            Text('Independent of the SMS fuzzy score', style: TextStyle(color: kT2))])),
-          Switch(value: app.rej, onChanged: app.setRej)])),
-        card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Repeated-call exception', style: head(15)), const SizedBox(height: 8),
-          Row(children: [for (var i = 1; i <= 4; i++) Expanded(child: Container(margin: const EdgeInsets.only(right: 6), padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(border: Border.all(color: i == 4 ? kOk : kLn), borderRadius: BorderRadius.circular(10)),
-              child: Text('Call $i\n${i == 4 ? 'Rings' : 'Rejected'}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: i == 4 ? kOk : kTx))))]),
-          const SizedBox(height: 6), const Text('Applies if the 3 prior rejected calls fall within 20 minutes.', style: TextStyle(color: kT2, fontSize: 12)),
-        ])),
-        h2('Simulate incoming call'),
-        card(Column(children: [
-          DropdownButtonFormField<DemoNumber>(value: sel, decoration: const InputDecoration(border: OutlineInputBorder()),
-              items: [for (final d in demoNumbers) DropdownMenuItem(value: d, child: Text(d.label))], onChanged: (v) => setState(() => sel = v!)),
-          const SizedBox(height: 8),
-          Row(children: [Expanded(child: FilledButton(onPressed: () => app.simulateCall(sel), child: const Text('Incoming call'))), const SizedBox(width: 8),
-            OutlinedButton(onPressed: app.advance, child: const Text('+21 min'))]),
-          Align(alignment: Alignment.centerLeft, child: Text('Virtual clock: +${app.clockMin} min', style: mono(10, kT2))),
-        ])),
-        h2('Call log'),
-        for (final c in app.calls) card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(c.num, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text(c.action, style: TextStyle(color: c.action == 'Allowed' ? kOk : kBd, fontWeight: FontWeight.w600))]),
-          Text('${c.why} · ${hhmm(c.t)}', style: const TextStyle(color: kT2, fontSize: 12))]), stripe: c.action == 'Allowed' ? kOk : kBd),
-      ]));
-}
-
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
   @override
@@ -204,12 +170,10 @@ class SettingsScreen extends StatelessWidget {
               SegmentedButton<int>(segments: const [ButtonSegment(value: 2, label: Text('Highly Susp.')), ButtonSegment(value: 1, label: Text('Suspicious +'))],
                   selected: {app.thr}, onSelectionChanged: (s) => app.setThr(s.first)),
               const SizedBox(height: 6), Text('τ1=$tau1  τ2=$tau2 fixed · applies to new messages', style: mono(10, kT2))])),
-            h2('Android roles and permissions'),
+            h2('Android permissions'),
             card(Column(children: [
               perm('SMS (RECEIVE_SMS / READ_SMS)', app.smsOk, app.askSms),
-              perm('Call-screening role', app.roleOk, app.askRole),
-              perm('READ_CONTACTS', app.ctcOk, app.askContacts),
-              const Text('If a role is missing, the app explains the limit and takes no action.', style: TextStyle(color: kT2, fontSize: 12))])),
+              const Text('Grant SMS access to import and receive messages.', style: TextStyle(color: kT2, fontSize: 12))])),
             OutlinedButton(onPressed: app.reset, child: const Text('Reset demo data')),
           ]);
         }));

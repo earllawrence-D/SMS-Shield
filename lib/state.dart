@@ -15,15 +15,7 @@ class Msg {
   Msg(this.id, this.from, this.text, this.t) : res = infer(text);
 }
 
-class CallEntry {
-  final String num, action, why;
-  final int t;
-  CallEntry(this.num, this.action, this.why, this.t);
-  factory CallEntry.fromJson(Map j) => CallEntry(j['num'] as String,
-      j['a'] as String, j['why'] as String, (j['t'] as int));
-}
-
-/// Bridge to Kotlin (SMS queue, call-screening rules, role request).
+/// Bridge to Kotlin for SMS inbox access and incoming messages.
 class Native {
   static const _c = MethodChannel('shieldsms/native');
   static Future<T?> call<T>(String m, [dynamic a]) async {
@@ -42,24 +34,14 @@ class Native {
       });
 }
 
-typedef DemoNumber = ({String label, String num, bool saved});
-
-/// Demo numbers used by the call simulator (real calls use the phone's address book).
-const List<DemoNumber> demoNumbers = [
-  (label: 'Mom (saved)', num: '+63 917 111 2222', saved: true),
-  (label: 'Unsaved +63 928 555 9812', num: '+63 928 555 9812', saved: false),
-  (label: 'Unsaved +1 800 555 0199', num: '+1 800 555 0199', saved: false),
-];
-
 class AppState extends ChangeNotifier {
   final inbox = <Msg>[], blocked = <Msg>[];
-  var calls = <CallEntry>[];
-  int thr = 2, clockMin = 0, _id = 0;
-  bool rej = true, smsOk = false, ctcOk = false, roleOk = false;
+  int thr = 2, _id = 0;
+  bool smsOk = false;
   String? _toast;
   late SharedPreferences _p;
 
-  int get nowMs => DateTime.now().millisecondsSinceEpoch + clockMin * 60000;
+  int get nowMs => DateTime.now().millisecondsSinceEpoch;
   String? takeToast() {
     final t = _toast;
     _toast = null;
@@ -76,7 +58,6 @@ class AppState extends ChangeNotifier {
   Future<void> init() async {
     _p = await SharedPreferences.getInstance();
     thr = _p.getInt('thr') ?? 2;
-    rej = _p.getBool('rej') ?? true;
     final raw = _p.getString('msgs');
     if (raw != null) {
       for (final o in jsonDecode(raw) as List) {
@@ -89,8 +70,6 @@ class AppState extends ChangeNotifier {
     Native.onSms(drainSms);
     await refreshPerms();
     await drainSms();
-    await loadCalls();
-    await Native.call('setRejectEnabled', rej);
   }
 
   /// Fig 3.10: receive -> separate sender/content -> lazy fuzzy inference -> compare with blocking threshold.
@@ -151,55 +130,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setRej(bool v) async {
-    if (v && !roleOk) {
-      _say(
-          'Call-screening role not granted: calls cannot be rejected. Grant it in Settings.');
-      notifyListeners();
-      return;
-    }
-    rej = v;
-    _p.setBool('rej', v);
-    await Native.call('setRejectEnabled', v);
-    notifyListeners();
-  }
-
-  /// Fig 3.11 is implemented once, in Kotlin (CallRules), and shared by the real service and this simulator.
-  Future<void> simulateCall(DemoNumber d) async {
-    final r = await Native.call<String>(
-        'evaluateCall', {'num': d.num, 'now': nowMs, 'saved': d.saved});
-    if (r == null) {
-      _say('Native call rules unavailable (run on Android).');
-      notifyListeners();
-      return;
-    }
-    final j = jsonDecode(r);
-    _say('${j['a']}: ${j['why']}');
-    await loadCalls();
-  }
-
-  Future<void> loadCalls() async {
-    final raw = await Native.call<String>('getCalls');
-    if (raw != null)
-      calls = (jsonDecode(raw) as List)
-          .map((e) => CallEntry.fromJson(e))
-          .toList()
-          .reversed
-          .toList();
-    notifyListeners();
-  }
-
-  void advance() {
-    clockMin += 21;
-    notifyListeners();
-  }
-
   Future<void> refreshPerms() async {
     try {
       smsOk = await Permission.sms.isGranted;
-      ctcOk = await Permission.contacts.isGranted;
     } catch (_) {}
-    roleOk = (await Native.call<bool>('hasCallScreeningRole')) ?? false;
     notifyListeners();
   }
 
@@ -211,37 +145,19 @@ class AppState extends ChangeNotifier {
     if (smsOk) await drainSms();
   }
 
-  Future<void> askContacts() async {
-    try {
-      await Permission.contacts.request();
-    } catch (_) {}
-    await refreshPerms();
-  }
-
-  Future<void> askRole() async {
-    await Native.call('requestCallScreeningRole');
-    await refreshPerms();
-  }
-
-  /// Asks for everything once, on first launch. Settings stays available if the user declines.
+  /// Asks for SMS access once, on first launch. Settings stays available if the user declines.
   Future<void> askFirstRun() async {
     if (_p.getBool('asked') ?? false) return;
     await _p.setBool('asked', true);
     if (!smsOk) await askSms();
-    if (!ctcOk) await askContacts();
-    if (!roleOk) await askRole();
   }
 
   Future<void> reset() async {
     await _p.clear();
-    await Native.call('clearCalls');
     inbox.clear();
     blocked.clear();
-    calls = [];
     _id = 0;
-    clockMin = 0;
     thr = 2;
-    rej = true;
     notifyListeners();
   }
 

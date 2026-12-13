@@ -1,12 +1,12 @@
 # ShieldSMS
 
-ShieldSMS is an Android thesis prototype for detecting smishing (SMS phishing) and screening calls from unknown numbers. Flutter handles the interface and SMS classifier. Kotlin handles Android SMS access, contact lookup, and call screening.
+ShieldSMS is an Android thesis prototype for detecting smishing (SMS phishing). Flutter handles the interface and SMS classifier. Kotlin handles Android SMS access and incoming messages.
 
 ## Run the app
 
 - Use Flutter 3.35 or newer with Dart 3.9 or newer, as required by the checked-in lockfile.
 - Install the Android SDK and JDK 17.
-- Use an Android 10 (API 29) or newer device or emulator. For real SMS or call testing, use a device or emulator that can receive the relevant traffic.
+- Use an Android 10 (API 29) or newer device or emulator. For real SMS testing, use a device or emulator that can receive SMS.
 
 ```sh
 flutter pub get
@@ -19,17 +19,14 @@ ShieldSMS requests access on first launch. You can revisit each request under **
 | Access | What it enables |
 | --- | --- |
 | SMS access | Read messages already in the Android inbox and receive new SMS |
-| Contacts | Check whether a screened number is saved |
-| Call screening | Let Android send eligible calls to ShieldSMS for screening |
 
 ## Using ShieldSMS
 
 - **Messages** opens by default. With SMS access, the app imports the Android SMS inbox. Pull down to refresh, use the search field to find a message, or tap a message to see its risk class and Link, Request, and Pressure results. Skipped subsystems appear as **Not evaluated**.
 - **Blocked** holds messages automatically moved out of the ShieldSMS inbox. The default minimum risk class for automatic blocking is **Highly Suspicious**. Long-press any message in **Messages** and confirm **Block message** to move it manually. Use **Undo block** to restore a message to the ShieldSMS inbox.
-- **Unknown calls** shows recent screening decisions and their reasons. With the call-screening role and Contacts access, the default behavior rejects unsaved callers. Saved contacts are allowed. If Contacts access is unavailable, screened calls are allowed. The next call from the same unsaved number is allowed after three rejections within a 20-minute window. Call screening uses its own rules.
 - **Settings** provides light and dark appearance, Android access requests, and a version history with version numbers and an update count.
 
-SMS quarantine applies only inside ShieldSMS. Android's system inbox and default messaging app keep their copies. Incoming SMS are queued by the Android receiver. ShieldSMS analyzes them when the Flutter app processes the queue, including on launch, resume, manual refresh, or a live arrival notification. The app keeps its message records, call-screening history, and settings in local preferences.
+SMS quarantine applies only inside ShieldSMS. Android's system inbox and default messaging app keep their copies. Incoming SMS are queued by the Android receiver. ShieldSMS analyzes them when the Flutter app processes the queue, including on launch, resume, manual refresh, or a live arrival notification. The app keeps its message records and settings in local preferences.
 
 ## How SMS detection works
 
@@ -51,7 +48,6 @@ The current thresholds in [lib/engine.dart](lib/engine.dart) are 0.16 and 0.27. 
 
 - Run `flutter test` to check rule counts, monotonicity, score bounds, early-exit classification agreement, and regression examples.
 - For the SMS flow, grant **SMS access**, receive a test SMS, and open **Messages** or **Blocked**. Tap the message to inspect the result. Try blocking a message manually and restoring it.
-- For the call flow, grant **Contacts** and **Call screening**, then place four calls from the same unsaved test number within 20 minutes. Check **Unknown calls** for three rejected calls followed by an allowed call.
 
 ## Project structure
 
@@ -60,8 +56,8 @@ The current thresholds in [lib/engine.dart](lib/engine.dart) are 0.16 and 0.27. 
 | [lib/main.dart](lib/main.dart) | Active Flutter screens, navigation, and message analysis |
 | [lib/state.dart](lib/state.dart) | Message processing, persistence, permissions, and the native bridge |
 | [lib/engine.dart](lib/engine.dart) | Feature scoring, fuzzy inference, and verification |
-| [lib/screens.dart](lib/screens.dart) | Earlier demo screens with simulators and filter controls, outside the current navigation |
-| [android/app/src/main](android/app/src/main) | Android manifest, inbox access, SMS receiver, and call-screening service |
+| [lib/screens.dart](lib/screens.dart) | Earlier demo screens with an SMS simulator and filter controls, outside the current navigation |
+| [android/app/src/main](android/app/src/main) | Android manifest, inbox access, and SMS receiver |
 | [test/engine_test.dart](test/engine_test.dart) | Classifier tests |
 
-Flutter and Kotlin communicate through the `shieldsms/native` platform channel. The SMS and call flows follow the system architecture described in Chapter 3 of the thesis.
+Flutter and Kotlin communicate through the `shieldsms/native` platform channel. The SMS flow follows the system architecture described in Chapter 3 of the thesis.
